@@ -439,8 +439,10 @@ body:has(.bs-page) {
   transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease,
     transform 120ms ease;
 }
-.bs-btn:hover {
-  text-decoration: none;
+@media (hover: hover) {
+  .bs-btn:hover {
+    text-decoration: none;
+  }
 }
 .bs-btn:active:not(:disabled) {
   transform: translateY(1px);
@@ -455,10 +457,12 @@ body:has(.bs-page) {
   border-color: var(--color-primary);
   color: var(--color-on-primary);
 }
-.bs-btn-primary:hover:not(:disabled) {
-  background: var(--color-primary-hover);
-  border-color: var(--color-primary-hover);
-  color: var(--color-on-primary);
+@media (hover: hover) {
+  .bs-btn-primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+    color: var(--color-on-primary);
+  }
 }
 
 .bs-btn-secondary {
@@ -466,18 +470,22 @@ body:has(.bs-page) {
   border-color: var(--color-neutral-300);
   color: var(--color-text);
 }
-.bs-btn-secondary:hover:not(:disabled) {
-  border-color: var(--color-text);
-  color: var(--color-text);
+@media (hover: hover) {
+  .bs-btn-secondary:hover:not(:disabled) {
+    border-color: var(--color-text);
+    color: var(--color-text);
+  }
 }
 .bs-btn-secondary[aria-pressed="true"] {
   background: var(--color-accent-100);
   border-color: var(--color-accent);
   color: var(--color-accent-800);
 }
-.bs-btn-secondary[aria-pressed="true"]:hover:not(:disabled) {
-  border-color: var(--color-accent-700);
-  color: var(--color-accent-800);
+@media (hover: hover) {
+  .bs-btn-secondary[aria-pressed="true"]:hover:not(:disabled) {
+    border-color: var(--color-accent-700);
+    color: var(--color-accent-800);
+  }
 }
 /* Failure is magenta everywhere on the page, including the switch for it. */
 .bs-btn-secondary[aria-pressed="true"][data-tone="bad"] {
@@ -485,17 +493,21 @@ body:has(.bs-page) {
   border-color: var(--color-accent-2);
   color: var(--color-accent-2-800);
 }
-.bs-btn-secondary[aria-pressed="true"][data-tone="bad"]:hover:not(:disabled) {
-  border-color: var(--color-accent-2-700);
-  color: var(--color-accent-2-800);
+@media (hover: hover) {
+  .bs-btn-secondary[aria-pressed="true"][data-tone="bad"]:hover:not(:disabled) {
+    border-color: var(--color-accent-2-700);
+    color: var(--color-accent-2-800);
+  }
 }
 
 .bs-btn-ghost {
   padding-inline: var(--space-2);
   color: var(--color-accent-700);
 }
-.bs-btn-ghost:hover:not(:disabled) {
-  color: var(--color-accent-800);
+@media (hover: hover) {
+  .bs-btn-ghost:hover:not(:disabled) {
+    color: var(--color-accent-800);
+  }
 }
 .bs-btn-bare {
   padding-inline: 0;
@@ -516,9 +528,11 @@ body:has(.bs-page) {
   font-size: 13px;
   font-weight: 400;
 }
-.bs-btn-pick:hover:not(:disabled) {
-  background: var(--color-accent-100);
-  color: var(--color-accent-800);
+@media (hover: hover) {
+  .bs-btn-pick:hover:not(:disabled) {
+    background: var(--color-accent-100);
+    color: var(--color-accent-800);
+  }
 }
 
 .bs-input {
@@ -565,8 +579,10 @@ body:has(.bs-page) {
   user-select: none;
   transition: background-color 160ms ease, color 160ms ease;
 }
-.bs-seg-opt:hover {
-  color: var(--color-text);
+@media (hover: hover) {
+  .bs-seg-opt:hover {
+    color: var(--color-text);
+  }
 }
 .bs-seg-opt[data-checked="true"] {
   background: var(--color-text);
@@ -610,9 +626,11 @@ body:has(.bs-page) {
   color: var(--color-text);
   text-decoration: none;
 }
-.bs-brand:hover {
-  color: var(--color-text);
-  text-decoration: none;
+@media (hover: hover) {
+  .bs-brand:hover {
+    color: var(--color-text);
+    text-decoration: none;
+  }
 }
 /* "Mockbird" has no descenders, but its line box still keeps room for them,
    so centring the box leaves the letters riding high against the square.
@@ -672,19 +690,43 @@ body:has(.bs-page) {
   scroll-margin-top: 90px;
 }
 /* Top-aligned: stretching the copy to the demo card's height only opened a
-   hole in the middle of it. */
+   hole in the middle of it. The lede and the copy share the left column, the
+   demo card spans both rows on the right; the 5 : 7.8 split matches the old
+   flex layout's proportions. Below 933px it stacks lede, demo, then copy. */
 .bs-hero-grid {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7.8fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "lede try"
+    "copy try";
+  align-items: start;
+  row-gap: var(--space-6);
   margin-top: var(--space-7);
 }
+.bs-hero-grid > .bs-hero-lede {
+  grid-area: lede;
+}
+.bs-hero-grid > .bs-try {
+  grid-area: try;
+}
 .bs-hero-copy {
-  flex: 5 1 320px;
+  grid-area: copy;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+}
+@media (max-width: 932px) {
+  .bs-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      "lede"
+      "try"
+      "copy";
+    row-gap: clamp(var(--space-6), 4vw, var(--space-8));
+  }
 }
 .bs-hero-lede {
   max-width: 30em;
@@ -876,9 +918,10 @@ body:has(.bs-page) {
 }
 .bs-progress > span {
   position: absolute;
-  inset: 0 auto 0 0;
+  inset: 0;
+  transform-origin: left center;
   background: var(--color-accent);
-  transition: width 160ms linear, background-color 300ms ease;
+  transition: transform 160ms linear, background-color 300ms ease;
 }
 .bs-progress[data-tone="ok"] > span {
   background: var(--color-ok);
@@ -1059,12 +1102,25 @@ body:has(.bs-page) {
 }
 /* The request travels to the configured delay, waits there, and repeats. */
 .bs-traveller {
+  /* A track-wide carrier with the dot on its right edge, so the dot moves by
+     transform (a percentage of the carrier is a percentage of the track)
+     instead of animating left, which re-laid out the figure every frame.
+     It hangs off the track's left side, where overflow never scrolls. */
   position: absolute;
   top: 6px;
-  left: 25%;
+  right: 100%;
+  width: 100%;
+  height: 10px;
+  transform: translateX(25%);
+  pointer-events: none;
+}
+.bs-traveller::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -5px;
   width: 10px;
   height: 10px;
-  margin-left: -5px;
   border-radius: 50%;
   background: var(--color-accent);
 }
@@ -1075,11 +1131,11 @@ body:has(.bs-page) {
 }
 @keyframes bs-travel {
   0% {
-    left: 0%;
+    transform: translateX(0);
   }
   55%,
   100% {
-    left: 25%;
+    transform: translateX(25%);
   }
 }
 .bs-track-labels {
@@ -1340,10 +1396,12 @@ body:has(.bs-page) {
   border-color: #ffd43b;
   color: #1c1a19;
 }
-.bs-band-teal .bs-btn-primary:hover:not(:disabled) {
-  background: #ffe066;
-  border-color: #ffe066;
-  color: #1c1a19;
+@media (hover: hover) {
+  .bs-band-teal .bs-btn-primary:hover:not(:disabled) {
+    background: #ffe066;
+    border-color: #ffe066;
+    color: #1c1a19;
+  }
 }
 @media (max-width: 640px) {
   .bs-band {
@@ -1435,9 +1493,11 @@ body:has(.bs-page) {
   text-decoration: none;
   transition: color 180ms ease;
 }
-.bs-footer-link:hover {
-  color: var(--color-accent-700);
-  text-decoration: none;
+@media (hover: hover) {
+  .bs-footer-link:hover {
+    color: var(--color-accent-700);
+    text-decoration: none;
+  }
 }
 .bs-footer-base {
   display: flex;
@@ -1447,4 +1507,41 @@ body:has(.bs-page) {
   margin-top: var(--space-7);
   font-size: 14px;
   color: var(--color-neutral-700);
+}
+
+/* --- touch ---------------------------------------------------------------- */
+
+/* Where the pointer is a finger, every control reaches a 44px target and text
+   fields reach 16px, below which iOS Safari zooms the page on focus. A mouse
+   keeps the denser sizes above. */
+@media (pointer: coarse) {
+  .bs-page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select) {
+    font-size: max(16px, 1em);
+  }
+  .bs-seg-opt {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 14px;
+  }
+  .bs-btn-sm,
+  .bs-btn-toggle,
+  .bs-btn-pick {
+    min-height: 44px;
+  }
+  /* Footer links: the padding becomes the gap, so the column keeps its rhythm. */
+  .bs-footer-col:is(nav) {
+    gap: 0;
+  }
+  .bs-footer-col a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* The dimmed idle body: at 0.62 the night edition's numbers fell just under
+   4.5:1 against the card. */
+[data-theme="dark"] .bs-line[data-tone="muted"][data-json="true"] {
+  opacity: 0.7;
 }

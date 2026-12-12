@@ -8,7 +8,7 @@
  * They fade in after a short beat, so a fast navigation never flashes one.
  */
 
-import { SETTINGS_NOTES, clearLogNote } from "./settingsCopy";
+import { SETTINGS_NOTES, SETTINGS_SECTIONS, clearLogNote } from "./settingsCopy";
 
 /** A line of text to come, as wide as `w` (em widths follow the type it sits in). */
 function Line({ w }: { w: number | string }) {
@@ -369,6 +369,15 @@ export function SettingsSkeleton() {
         </div>
       </div>
 
+      <div className="ws-set-layout">
+      <nav className="ws-set-nav" aria-hidden="true">
+        {SETTINGS_SECTIONS.map((s, i) => (
+          <span key={s.id} aria-current={i === 0 ? "location" : undefined} data-tone={s.id === "set-danger" ? "danger" : undefined}>
+            {s.title}
+          </span>
+        ))}
+      </nav>
+      <div className="ws-set-groups">
       {SETTINGS_GROUPS.map(([group, rows]) => (
         <section key={group} className="ws-set-group" data-tone={group === "Danger zone" ? "danger" : undefined}>
           <h2 className="ds-kicker ws-set-kicker">{group}</h2>
@@ -380,17 +389,24 @@ export function SettingsSkeleton() {
               </div>
               <div className="ws-set-body">
                 {title === "Name" ? (
-                  <Block w="min(520px, 100%)" h={46} />
+                  <Block w="100%" h={46} />
+                ) : title === "Key" ? (
+                  <>
+                    <Block w={170} h={38} />
+                    <Block w="100%" h={56} />
+                  </>
                 ) : title === "Import" ? (
                   <Block w="min(520px, 100%)" h={64} />
                 ) : (
-                  <Block w={title === "Base URL" ? "min(380px, 100%)" : 170} h={title === "Base URL" ? 50 : 38} />
+                  <Block w={title === "Base URL" ? "100%" : 170} h={title === "Base URL" ? 50 : 38} />
                 )}
               </div>
             </div>
           ))}
         </section>
       ))}
+      </div>
+      </div>
     </Loading>
   );
 }
@@ -422,7 +438,8 @@ export function WorkspacesSkeleton() {
               <th>Workspace</th>
               <th>Key</th>
               <th style={{ textAlign: "right" }}>Endpoints</th>
-              <th>Created · lifetime</th>
+              <th className="ws-index-activity-col">Last 24 hours</th>
+              <th>Lifetime</th>
               <th />
             </tr>
           </thead>
@@ -448,11 +465,16 @@ export function WorkspacesSkeleton() {
                 <td className="ws-index-count">
                   <Line w="1em" />
                 </td>
+                <td className="ws-index-activity-col">
+                  <div className="ws-activity">
+                    <Block w={94} h={28} />
+                    <Line w="6em" />
+                  </div>
+                </td>
                 <td>
                   <div className="ws-index-life">
-                    <Line w="6em" />
-                    <Block w={86} h={22} />
-                    <Line w="10em" />
+                    <Block w={50} h={22} />
+                    <Line w="14em" />
                   </div>
                 </td>
                 <td>

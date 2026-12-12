@@ -1,5 +1,4 @@
-import type { Metadata } from "next";
-import { dsFont } from "./ds-fonts";
+import type { Metadata, Viewport } from "next";
 import { fontVariables } from "./fonts";
 import { FreshOnHistory } from "@/components/FreshOnHistory";
 import { PageTransitions } from "@/components/PageTransitions";
@@ -20,6 +19,14 @@ export const metadata: Metadata = {
     "Describe an API in English, get a live mock endpoint in five seconds, with latency and failure injection built in.",
 };
 
+// The browser chrome on mobile takes the paper colour of each edition.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f2ec" },
+    { media: "(prefers-color-scheme: dark)", color: "#201e1d" },
+  ],
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // The inline script sets data-theme before React hydrates, so the
@@ -34,7 +41,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       {/* The font variables go on body, not html: broadsheet.css sets fallback
           values for them on :root, and a class there would only tie with it. */}
-      <body className={`${fontVariables} ${dsFont}`}>
+      <body className={fontVariables}>
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
         {children}
         <FreshOnHistory />
         <PageTransitions />

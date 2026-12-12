@@ -1,37 +1,38 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { prisma } from "@/lib/prisma";
+import { currentUser } from "@/lib/auth";
+import { appOrigin } from "@/lib/workspace";
 import { AppFooter, SiteHeader } from "@/components/AppChrome";
-import { PlateText } from "@/components/Plates";
+import { LostWorkspace, type LostCandidate } from "@/components/LostWorkspace";
 
 export const metadata: Metadata = { title: "Page not found" };
 
-export default function NotFound() {
+export default async function NotFound() {
+  // Only the viewer's own workspaces are offered as "did you mean", so a near
+  // miss can't reveal that someone else's key exists.
+  const user = await currentUser().catch(() => null);
+  const workspaces = user
+    ? await prisma.workspace
+        .findMany({
+          where: { userId: user.id },
+          orderBy: { createdAt: "desc" },
+          take: 50,
+          select: { key: true, name: true, expiresAt: true, _count: { select: { endpoints: true } } },
+        })
+        .catch(() => [])
+    : [];
+  const now = Date.now();
+  const candidates: LostCandidate[] = workspaces.map((w) => ({
+    key: w.key,
+    name: w.name,
+    endpoints: w._count.endpoints,
+    expired: !!w.expiresAt && w.expiresAt.getTime() <= now,
+  }));
+
   return (
     <div className="ds-page">
       <SiteHeader />
-      <div className="ds-shell">
-        <div className="ds-rail">
-          <div className="ds-rail-row">
-            <span style={{ fontWeight: 600 }}>404</span>
-          </div>
-        </div>
-      </div>
-
-      <main className="ds-shell ws-main">
-        <div className="ws-lost">
-          <h1>
-            <PlateText className="ws-lost-em">Nothing here.</PlateText>
-          </h1>
-          <p>
-            That workspace doesn&apos;t exist, or it belongs to someone else. Mock URLs live under{" "}
-            <code style={{ fontSize: "0.85em" }}>/m/</code>; this is the dashboard.
-          </p>
-          <Link className="ds-btn ds-btn-primary ds-btn-lg" href="/w">
-            My workspaces
-          </Link>
-        </div>
-      </main>
-
+      <LostWorkspace candidates={candidates} origin={appOrigin()} />
       <AppFooter links />
     </div>
   );

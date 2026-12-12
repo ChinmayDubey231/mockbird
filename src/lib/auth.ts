@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { prisma } from "./prisma";
 
@@ -20,13 +21,18 @@ export interface Identity {
   name: string | null;
 }
 
-/** Reads the identity without creating one. Safe in server components. */
-export async function currentUser(): Promise<Identity | null> {
+/**
+ * Reads the identity without creating one. Safe in server components.
+ * cache() makes it one query per request however many layouts, pages and
+ * generateMetadata calls ask; outside a render (route handlers) it is a
+ * plain call.
+ */
+export const currentUser = cache(async (): Promise<Identity | null> => {
   const id = cookies().get(COOKIE)?.value;
   if (!id) return null;
   const user = await prisma.user.findUnique({ where: { id } });
   return user ? { id: user.id, email: user.email, name: user.name } : null;
-}
+});
 
 /**
  * Reads the identity, creating one on first use. Only call this from route

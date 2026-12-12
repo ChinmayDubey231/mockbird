@@ -11,7 +11,7 @@ export default function Loading() {
       <Rail end={<span className="ds-hide-sm">Demo workspaces expire 24 hours after they&apos;re created</span>}>
         <span style={{ fontWeight: 600 }}>Your workspaces</span>
       </Rail>
-      <main className="ds-shell ws-main">
+      <main id="main" className="ds-shell ws-main">
         <WorkspacesSkeleton />
       </main>
       <AppFooter links />

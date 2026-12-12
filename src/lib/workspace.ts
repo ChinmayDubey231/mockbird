@@ -9,10 +9,10 @@ import { currentUser } from "./auth";
  * same request — share one lookup instead of three.
  */
 export const workspaceForViewer = cache(async (key: string) => {
-  const user = await currentUser();
-  if (!user) return null;
-  const workspace = await prisma.workspace.findUnique({ where: { key } });
-  if (!workspace || workspace.userId !== user.id) return null;
+  // Independent lookups, so they run together: one database round trip of
+  // wait on every workspace page instead of two in a row.
+  const [user, workspace] = await Promise.all([currentUser(), prisma.workspace.findUnique({ where: { key } })]);
+  if (!user || !workspace || workspace.userId !== user.id) return null;
   return workspace;
 });
 

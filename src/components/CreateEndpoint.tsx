@@ -14,6 +14,10 @@ export interface EndpointDraft {
   method?: string;
   path?: string;
   description?: string;
+  /** Open on "Write it" rather than "Describe it". */
+  mode?: "describe" | "write";
+  /** Start generating from the description as soon as the drawer opens. */
+  autoGenerate?: boolean;
 }
 const PATH_HELP = "Use :name for a path param and a trailing * to match any depth.";
 
@@ -37,7 +41,7 @@ export function CreateEndpoint({
   onClose: () => void;
   onCreated: (endpoint: EndpointDTO) => void;
 }) {
-  const [mode, setMode] = useState<"describe" | "write">("describe");
+  const [mode, setMode] = useState<"describe" | "write">(initial.mode ?? "describe");
   const [method, setMethod] = useState(initial.method ?? "GET");
   const [path, setPath] = useState(initial.path ?? "/orders/:id");
   const [description, setDescription] = useState(initial.description ?? "");
@@ -55,6 +59,8 @@ export function CreateEndpoint({
   // next step; otherwise the path comes first.
   useEffect(() => {
     (initial.description ? generateRef.current : pathRef.current)?.focus({ preventScroll: true });
+    // From the first-run box the sentence is already written: go straight on.
+    if (initial.autoGenerate && initial.description?.trim()) void generate();
   }, []);
 
   useEffect(() => {

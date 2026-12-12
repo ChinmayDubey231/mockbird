@@ -220,7 +220,7 @@ export function TryItCard() {
             if (e.key === "Enter" && !e.nativeEvent.isComposing) demo.create();
           }}
           aria-label="Describe the endpoint"
-          placeholder="Describe the data you need"
+          placeholder="Describe the data you need…"
           style={{ minHeight: 46 }}
         />
         <button
@@ -277,7 +277,7 @@ export function TryItCard() {
           </span>
         </div>
         <div className="bs-progress" data-tone={outcome}>
-          <span style={{ width: `${progress}%` }} />
+          <span style={{ transform: `scaleX(${progress / 100})` }} />
         </div>
         <div ref={bodyRef} className="bs-response-body" tabIndex={0} aria-label="Response body">
           {lines.map((line, i) => (

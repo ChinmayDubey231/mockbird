@@ -49,10 +49,12 @@ body:where(:has(.bs-page)) {
   color: var(--color-accent-700);
   text-decoration: none;
 }
-:where(.bs-page) a:hover {
-  color: var(--color-accent-800);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  :where(.bs-page) a:hover {
+    color: var(--color-accent-800);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 :where(.bs-page) :focus-visible {
