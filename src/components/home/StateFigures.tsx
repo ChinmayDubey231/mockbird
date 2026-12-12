@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useVisibleInterval } from "./useVisibleInterval";
 import { compilePath, splitRequestPath, type Segment } from "@/lib/path";
 import { matchSegments } from "@/lib/match";
 
@@ -12,15 +13,11 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
  */
 export function FailureStrip() {
   const [offset, setOffset] = useState(0);
-
-  useEffect(() => {
-    if (reducedMotion()) return;
-    const id = window.setInterval(() => setOffset((n) => n + 1), 780);
-    return () => window.clearInterval(id);
-  }, []);
+  const ref = useRef<HTMLDivElement>(null);
+  useVisibleInterval(ref, useCallback(() => setOffset((n) => n + 1), []), 780);
 
   return (
-    <div className="bs-fail-grid" role="img" aria-label="Twenty recent calls, four of which failed">
+    <div ref={ref} className="bs-fail-grid" role="img" aria-label="Twenty recent calls, four of which failed">
       {Array.from({ length: 20 }, (_, i) => {
         const n = (offset + i) % 10;
         return <span key={i} data-bad={n === 2 || n === 6} />;
@@ -82,11 +79,10 @@ export function RouteMatcherFigure() {
       let settled: MatcherState = { probeIndex: 3, scanIndex: 0, hitIndex: null, hold: 0 };
       for (let i = 0; i < CANDIDATES.length; i++) settled = tick(settled);
       setState(settled);
-      return;
     }
-    const id = window.setInterval(() => setState(tick), TICK_MS);
-    return () => window.clearInterval(id);
   }, []);
+  const ref = useRef<HTMLElement>(null);
+  useVisibleInterval(ref, useCallback(() => setState(tick), []), TICK_MS);
 
   const probe = PROBES[state.probeIndex];
   let note: string;
@@ -108,7 +104,7 @@ export function RouteMatcherFigure() {
   }
 
   return (
-    <figure className="bs-figure">
+    <figure ref={ref} className="bs-figure">
       <div className="bs-probe">
         <span className="bs-method" data-method="GET">
           GET

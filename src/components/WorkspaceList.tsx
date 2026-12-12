@@ -14,6 +14,8 @@ export interface WorkspaceRow {
   endpoints: number;
   createdAt: string;
   expiresAt: string | null;
+  /** Calls in the last 24 hours, in twelve two-hour buckets, oldest first. */
+  activity?: number[];
 }
 
 type Filter = "all" | "live" | "expired";
@@ -154,7 +156,8 @@ export function WorkspaceList({ rows, origin, now }: { rows: WorkspaceRow[]; ori
                   <th>Workspace</th>
                   <th>Key</th>
                   <th style={{ textAlign: "right" }}>Endpoints</th>
-                  <th>Created · lifetime</th>
+                  <th className="ws-index-activity-col">Last 24 hours</th>
+                  <th>Lifetime</th>
                   <th>
                     <span className="ds-sr-only">Actions</span>
                   </th>
@@ -185,22 +188,20 @@ export function WorkspaceList({ rows, origin, now }: { rows: WorkspaceRow[]; ori
                         {/* The column heading says what the number is; a stacked card has no heading. */}
                         <span className="ws-index-unit"> {w.endpoints === 1 ? "endpoint" : "endpoints"}</span>
                       </td>
+                      <td className="ws-index-activity-col">
+                        <Activity bars={w.activity ?? []} />
+                      </td>
                       <td>
                         <div className="ws-index-life">
-                          <span className="ds-num" style={{ whiteSpace: "nowrap" }}>
-                            {fmtDate(w.createdAt)}
-                          </span>
-                          <span
-                            className={`ds-tag ${life === "kept" ? "ds-tag-neutral" : life === "live" ? "ds-tag-accent" : "ds-tag-accent-2"}`}
-                          >
-                            {life === "kept" ? "Kept" : life === "live" ? "24-hour demo" : "Expired"}
+                          <span className="ws-life-chip" data-life={life}>
+                            {life === "kept" ? "Kept" : life === "live" ? "Demo" : "Expired"}
                           </span>
                           <span className="ds-muted">
                             {life === "kept"
-                              ? "Until you delete it"
+                              ? `Created ${fmtDate(w.createdAt)} · until you delete it`
                               : life === "live"
-                                ? `Expires in ${rel(new Date(w.expiresAt!).getTime() - now)}`
-                                : `Ended ${fmtDate(w.expiresAt!)}`}
+                                ? `Removed in ${rel(new Date(w.expiresAt!).getTime() - now)}`
+                                : `Expired ${fmtDate(w.expiresAt!)} · endpoints no longer answer`}
                           </span>
                         </div>
                       </td>
@@ -270,5 +271,21 @@ export function WorkspaceList({ rows, origin, now }: { rows: WorkspaceRow[]; ori
         />
       )}
     </>
+  );
+}
+
+/** Twelve two-hour bars for the last day, then the total. */
+function Activity({ bars }: { bars: number[] }) {
+  const total = bars.reduce((n, b) => n + b, 0);
+  const max = Math.max(1, ...bars);
+  return (
+    <div className="ws-activity">
+      <span className="ws-activity-bars" aria-hidden="true">
+        {bars.map((b, i) => (
+          <span key={i} data-on={b > 0 || undefined} style={{ height: `${Math.max(2, Math.round((b / max) * 28))}px` }} />
+        ))}
+      </span>
+      <span className="ws-activity-total">{total ? plural(total, "request", "requests") : "No requests"}</span>
+    </div>
   );
 }

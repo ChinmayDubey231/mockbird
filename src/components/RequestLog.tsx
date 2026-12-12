@@ -255,7 +255,7 @@ export function RequestLog({
           style={{ fontSize: 14 }}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Filter by path"
+          placeholder="Filter by path…"
           aria-label="Filter by path"
           spellCheck={false}
         />
@@ -297,15 +297,14 @@ export function RequestLog({
                     aria-expanded={inline ? open : undefined}
                     onClick={() => setSelectedId(inline && open ? null : l.id)}
                   >
-                    <span className="ws-log-status" data-tone={tone}>
-                      <span className="ws-dot" data-tone={tone} />
+                    <span className="ws-log-status" data-tone={tone} data-class={Math.floor(l.statusCode / 100)}>
                       {l.statusCode}
                     </span>
-                    <span className="ds-method">{l.method}</span>
+                    <span className="ds-method" data-method={l.method}>{l.method}</span>
                     <span className="ws-log-path">
                       <code title={l.path}>{l.path}</code>
                       {tag && (
-                        <span className="ws-log-tag" data-tone={tag === "delayed" ? undefined : "bad"}>
+                        <span className="ws-log-tag" data-tag={tag} data-tone={tag === "delayed" ? undefined : "bad"}>
                           {tag}
                         </span>
                       )}
@@ -494,8 +493,7 @@ function Entry({
           <code>{entry.path}</code>
         </div>
         <div className="ws-ld-line">
-          <span className="ws-log-status" data-tone={tone}>
-            <span className="ws-dot" data-tone={tone} />
+          <span className="ws-log-status" data-tone={tone} data-class={Math.floor(entry.statusCode / 100)}>
             {entry.statusCode} {REASONS[entry.statusCode] ?? ""}
           </span>
           <span>{entry.durationMs.toLocaleString("en-US")} ms</span>

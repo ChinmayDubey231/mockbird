@@ -18,6 +18,27 @@ export default async function WorkspaceIndex() {
       })
     : [];
 
+  // Calls in the last 24 hours, in twelve two-hour buckets per workspace, for
+  // the activity column. One grouped query covers every workspace in the list.
+  const ids = workspaces.map((w) => w.id);
+  const buckets = ids.length
+    ? await prisma.$queryRaw<{ workspaceId: string; bucket: number; calls: number }[]>`
+        SELECT "workspaceId",
+               floor(extract(epoch FROM (now() - "createdAt")) / 7200)::int AS bucket,
+               count(*)::int AS calls
+        FROM "RequestLog"
+        WHERE "workspaceId" = ANY(${ids}) AND "createdAt" >= now() - interval '24 hours'
+        GROUP BY 1, 2`
+    : [];
+  const activity = new Map<string, number[]>();
+  for (const b of buckets) {
+    const bars = activity.get(b.workspaceId) ?? Array<number>(12).fill(0);
+    // Oldest on the left, the last two hours on the right.
+    const i = 11 - Math.min(11, Math.max(0, b.bucket));
+    bars[i] += b.calls;
+    activity.set(b.workspaceId, bars);
+  }
+
   const rows: WorkspaceRow[] = workspaces.map((w) => ({
     id: w.id,
     key: w.key,
@@ -25,6 +46,7 @@ export default async function WorkspaceIndex() {
     endpoints: w._count.endpoints,
     createdAt: w.createdAt.toISOString(),
     expiresAt: w.expiresAt?.toISOString() ?? null,
+    activity: activity.get(w.id) ?? Array<number>(12).fill(0),
   }));
 
   return (
@@ -34,7 +56,7 @@ export default async function WorkspaceIndex() {
         <span style={{ fontWeight: 600 }}>Your workspaces</span>
       </Rail>
 
-      <main className="ds-shell ws-main">
+      <main id="main" className="ds-shell ws-main">
         <WorkspaceList rows={rows} origin={appOrigin()} now={Date.now()} />
       </main>
 

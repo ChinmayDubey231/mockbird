@@ -64,7 +64,7 @@ export default function LandingPage() {
 
         <div className="ds-shell">
           <div className="ds-rail">
-            <div className="bs-ticker">
+            <aside className="bs-ticker" aria-label="Example routes">
               <span className="bs-kicker">Any path, any method</span>
               {ROUTES.map(([method, path]) => (
                 <span key={method + path} className="bs-ticker-route">
@@ -74,11 +74,11 @@ export default function LandingPage() {
                   <code style={{ fontSize: 14 }}>{path}</code>
                 </span>
               ))}
-            </div>
+            </aside>
           </div>
         </div>
 
-        <main>
+        <main id="main">
           {/* Not id="top": browsers treat #top as the top of the document, and
               the hero sits below the masthead. */}
           <section id="hero" className="bs-shell bs-hero">
@@ -87,13 +87,20 @@ export default function LandingPage() {
               <Cmyk className="bs-h1-em">a line of it.</Cmyk>
             </h1>
 
+            {/* The demo comes straight after the lede in the source, so a phone
+                reaches it before the fact list, and the tab order matches
+                what the eye sees; on a wide screen the grid sets it beside
+                both, as before. */}
             <div className="bs-hero-grid">
+              <p className="bs-hero-lede">
+                Describe an endpoint in a sentence. Mockbird serves realistic JSON from a live URL, and
+                lets you make it slow or make it fail, so the loading and error states get built today
+                instead of after the backend ships.
+              </p>
+
+              <TryItCard />
+
               <div className="bs-hero-copy">
-                <p className="bs-hero-lede">
-                  Describe an endpoint in a sentence. Mockbird serves realistic JSON from a live URL, and
-                  lets you make it slow or make it fail, so the loading and error states get built today
-                  instead of after the backend ships.
-                </p>
                 <dl className="bs-facts">
                   {FACTS.map(([term, detail]) => (
                     <Fragment key={term}>
@@ -112,8 +119,6 @@ export default function LandingPage() {
                   <OpenWorkspaceButton label="Open an empty workspace" />
                 </div>
               </div>
-
-              <TryItCard />
             </div>
           </section>
 

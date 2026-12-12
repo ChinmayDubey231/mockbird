@@ -15,24 +15,33 @@
 
 :root:has(.ds-page),
 .ds-scope {
-  --color-bg: #f3f2f2;
-  --color-surface: #eae9e9;
-  --color-text: #201e1d;
+  --color-bg: #f5f2ec;
+  --color-surface: #fcfbf8;
+  --color-text: #1c1a19;
   --color-accent: #0088b0;
+  /* Filled buttons: the accent is too light under white text (3.6:1), so they
+     use the landing page's deeper ink, which clears 4.5:1 at rest and hover. */
+  --color-primary: #0d7aa3;
+  /* Teal for small text and links: 4.9:1 or better on every light surface. */
+  --color-link: #0a6d90;
+  --color-primary-hover: #0a6587;
+  --color-primary-active: #08546f;
+  --color-on-primary: #ffffff;
   --color-accent-2: #d6006c;
-  --color-divider: color-mix(in srgb, #201e1d 16%, transparent);
+  --color-divider: color-mix(in srgb, #1c1a19 14%, transparent);
 
   /* Tonal ramps on one shared lightness scale, so the same step of any role
-     matches the others in visual value. */
-  --color-neutral-100: #f8f4f4;
-  --color-neutral-200: #eae7e7;
-  --color-neutral-300: #d7d3d3;
-  --color-neutral-400: #bab6b6;
-  --color-neutral-500: #9b9797;
-  --color-neutral-600: #7d7979;
-  --color-neutral-700: #605d5d;
-  --color-neutral-800: #444141;
-  --color-neutral-900: #2d2b2b;
+     matches the others in visual value. The neutrals are the home page's warm
+     greys, so the workspace pages sit on the same paper. */
+  --color-neutral-100: #efebe5;
+  --color-neutral-200: #e3ded6;
+  --color-neutral-300: #d0cac1;
+  --color-neutral-400: #b3aca2;
+  --color-neutral-500: #948d84;
+  --color-neutral-600: #736d66;
+  --color-neutral-700: #5a5550;
+  --color-neutral-800: #403c39;
+  --color-neutral-900: #292624;
 
   --color-accent-100: #e9f8ff;
   --color-accent-200: #cbeeff;
@@ -58,6 +67,18 @@
      body copy and chrome never take it. */
   --color-process-yellow: #edbb00;
 
+  /* Success green and the yellow ramp, for status pills, lifetime chips and
+     the PUT/PATCH method ink, as on the home page. */
+  --color-ok: #2e9e5b;
+  --color-ok-100: #e1f3e8;
+  --color-ok-200: #c2e6cf;
+  --color-ok-700: #1d6e3f;
+  --color-accent-3-100: #fff7d1;
+  --color-accent-3-200: #ffeda3;
+  --color-accent-3-500: #f5c400;
+  --color-accent-3-800: #7a5a00;
+  --color-accent-3-900: #4d3800;
+
   --space-1: 5px;
   --space-2: 10px;
   --space-3: 15px;
@@ -81,7 +102,8 @@
 /* Fallback families, on the root only: next/font sets the real ones on
    <body>, and a .ds-scope element must inherit those rather than shadow them. */
 :root:has(.ds-page) {
-  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-heading: Newsreader, Georgia, "Times New Roman", serif;
+  --font-body: "Libre Franklin", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
@@ -89,21 +111,36 @@
 :root:has(.ds-page)[data-theme="dark"],
 [data-theme="dark"] .ds-scope {
   --color-bg: #201e1d;
-  --color-surface: #2d2b2b;
-  --color-text: #f3f2f2;
+  --color-surface: #2a2827;
+  --color-text: #f3efe8;
   --color-accent: #38a6cf;
+  --color-primary: #38a6cf;
+  --color-link: #38a6cf;
+  --color-primary-hover: #62c5ee;
+  --color-primary-active: #99e0ff;
+  --color-on-primary: #0f1a1f;
   --color-accent-2: #ff458e;
-  --color-divider: color-mix(in srgb, #f3f2f2 18%, transparent);
+  --color-divider: color-mix(in srgb, #f3efe8 18%, transparent);
 
-  --color-neutral-100: #2d2b2b;
-  --color-neutral-200: #444141;
-  --color-neutral-300: #605d5d;
-  --color-neutral-400: #7d7979;
-  --color-neutral-500: #9b9797;
-  --color-neutral-600: #bab6b6;
-  --color-neutral-700: #d7d3d3;
-  --color-neutral-800: #eae7e7;
-  --color-neutral-900: #f8f4f4;
+  --color-neutral-100: #2a2827;
+  --color-neutral-200: #3a3634;
+  --color-neutral-300: #4a4542;
+  --color-neutral-400: #6b6560;
+  --color-neutral-500: #948d84;
+  --color-neutral-600: #b3aca2;
+  --color-neutral-700: #d0cac1;
+  --color-neutral-800: #e3ded6;
+  --color-neutral-900: #f3efe8;
+
+  --color-ok: #2e9e5b;
+  --color-ok-100: #1f3a2a;
+  --color-ok-200: #2c5a40;
+  --color-ok-700: #8fdcae;
+  --color-accent-3-100: #3a3010;
+  --color-accent-3-200: #4d3c08;
+  --color-accent-3-500: #f5c400;
+  --color-accent-3-800: #ffd43b;
+  --color-accent-3-900: #ffe066;
 
   --color-accent-100: #0a303e;
   --color-accent-200: #004961;
@@ -137,18 +174,16 @@
 
 /* --- page ---------------------------------------------------------------- */
 
-/* next/font sets --font-serif and --font-mono on <body>; the families are
-   declared here so the home page's own --font-heading and --font-body, also
-   set on <body>, never reach the workspace. */
+/* The workspace pages share the home page's families, which next/font sets
+   on <body>: Newsreader for headings, Libre Franklin for text and controls,
+   JetBrains Mono for code. */
 .ds-page {
-  --font-heading: var(--font-serif);
-  --font-body: var(--font-serif);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   color: var(--color-text);
   font-family: var(--font-body);
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   transition: color 240ms ease;
@@ -160,11 +195,9 @@
 /* A ds- piece set into a page that isn't a .ds-page: the type of one, and
    the paper of the page around it rather than the system's own. */
 .ds-scope {
-  --font-heading: var(--font-serif);
-  --font-body: var(--font-serif);
   color: var(--color-text);
   font-family: var(--font-body);
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.55;
 }
 .ds-header.ds-scope {
@@ -220,8 +253,10 @@ body:has(.ds-page) {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-:where(.ds-page) a:hover {
-  color: var(--color-accent-800);
+@media (hover: hover) {
+  :where(.ds-page) a:hover {
+    color: var(--color-accent-800);
+  }
 }
 :where(.ds-page) :is(code, pre, kbd) {
   font-family: var(--font-mono);
@@ -252,6 +287,20 @@ body:has(.ds-page) {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
+}
+/* HTTP verbs in their own inks, as on the home page. */
+.ds-method[data-method="GET"] {
+  color: var(--color-accent-700);
+}
+.ds-method[data-method="POST"] {
+  color: var(--color-ok-700);
+}
+.ds-method[data-method="PUT"],
+.ds-method[data-method="PATCH"] {
+  color: var(--color-accent-3-800);
+}
+.ds-method[data-method="DELETE"] {
+  color: var(--color-accent-2-700);
 }
 .ds-muted {
   color: var(--color-neutral-700);
@@ -287,7 +336,7 @@ body:has(.ds-page) {
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
-  font-family: var(--font-heading);
+  font-family: var(--font-body);
   font-weight: 600;
   font-size: 14px;
   line-height: 1.2;
@@ -299,9 +348,11 @@ body:has(.ds-page) {
   transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 120ms ease,
     opacity 180ms ease;
 }
-.ds-btn:hover {
-  color: var(--color-text);
-  text-decoration: none;
+@media (hover: hover) {
+  .ds-btn:hover {
+    color: var(--color-text);
+    text-decoration: none;
+  }
 }
 .ds-btn:active:not(:disabled) {
   transform: translateY(1px);
@@ -310,64 +361,116 @@ body:has(.ds-page) {
   opacity: 0.45;
   cursor: not-allowed;
 }
-.ds-btn-primary,
-.ds-btn-primary:hover {
-  background: var(--color-accent);
-  color: var(--color-bg);
+.ds-btn-primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
-.ds-btn-primary:hover:not(:disabled) {
-  background: var(--color-accent-600);
+@media (hover: hover) {
+  .ds-btn-primary:hover {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+}
+@media (hover: hover) {
+  .ds-btn-primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+  }
 }
 .ds-btn-primary:active:not(:disabled) {
-  background: var(--color-accent-700);
+  background: var(--color-primary-active);
+}
+/* Ink: the paper's own text colour as a fill, for the one action in a group
+   that runs something (a test call) rather than creating or copying. */
+.ds-btn-ink {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+@media (hover: hover) {
+  .ds-btn-ink:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-text) 86%, var(--color-bg));
+    color: var(--color-bg);
+  }
+}
+.ds-btn-ink:active:not(:disabled) {
+  background: color-mix(in srgb, var(--color-text) 76%, var(--color-bg));
 }
 .ds-btn-secondary {
   border-color: var(--color-divider);
 }
-.ds-btn-secondary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+@media (hover: hover) {
+  .ds-btn-secondary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-text) 7%, transparent);
+  }
 }
 .ds-btn-secondary:active:not(:disabled) {
   background: color-mix(in srgb, var(--color-text) 14%, transparent);
 }
-.ds-btn-ghost,
-.ds-btn-ghost:hover {
-  color: var(--color-accent);
+.ds-btn-ghost {
+  color: var(--color-link);
   padding-inline: var(--space-1);
 }
-.ds-btn-ghost:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+@media (hover: hover) {
+  .ds-btn-ghost:hover {
+    color: var(--color-link);
+    padding-inline: var(--space-1);
+  }
+}
+@media (hover: hover) {
+  .ds-btn-ghost:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  }
 }
 .ds-btn-ghost:active:not(:disabled) {
   background: color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
 /* A ghost that sits flush in a line of text: no padding to hover into. */
 .ds-btn-bare,
-.ds-btn-bare:hover:not(:disabled),
 .ds-btn-bare:active:not(:disabled) {
   padding-inline: 0;
   background: none;
 }
-.ds-btn-bare:hover:not(:disabled) {
-  color: var(--color-accent-700);
+@media (hover: hover) {
+  .ds-btn-bare:hover:not(:disabled) {
+    padding-inline: 0;
+    background: none;
+  }
+}
+@media (hover: hover) {
+  .ds-btn-bare:hover:not(:disabled) {
+    color: var(--color-accent-700);
+  }
 }
 /* Destructive ghosts and secondaries print in magenta. */
-.ds-btn[data-tone="danger"],
-.ds-btn[data-tone="danger"]:hover {
+.ds-btn[data-tone="danger"] {
   color: var(--color-accent-2-700);
 }
-.ds-btn-ghost[data-tone="danger"]:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-accent-2) 10%, transparent);
+@media (hover: hover) {
+  .ds-btn[data-tone="danger"]:hover {
+    color: var(--color-accent-2-700);
+  }
 }
-.ds-btn-danger,
-.ds-btn-danger:hover {
+@media (hover: hover) {
+  .ds-btn-ghost[data-tone="danger"]:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-accent-2) 10%, transparent);
+  }
+}
+.ds-btn-danger {
   background: var(--color-accent-2-700);
   border-color: var(--color-accent-2-700);
   color: var(--color-bg);
 }
-.ds-btn-danger:hover:not(:disabled) {
-  background: var(--color-accent-2-800);
-  border-color: var(--color-accent-2-800);
+@media (hover: hover) {
+  .ds-btn-danger:hover {
+    background: var(--color-accent-2-700);
+    border-color: var(--color-accent-2-700);
+    color: var(--color-bg);
+  }
+}
+@media (hover: hover) {
+  .ds-btn-danger:hover:not(:disabled) {
+    background: var(--color-accent-2-800);
+    border-color: var(--color-accent-2-800);
+  }
 }
 .ds-btn-icon {
   width: 36px;
@@ -395,11 +498,15 @@ body:has(.ds-page) {
   border-color: var(--color-accent-2);
   color: var(--color-accent-2-800);
 }
-.ds-btn[aria-pressed="true"]:hover:not(:disabled) {
-  background: var(--color-accent-200);
+@media (hover: hover) {
+  .ds-btn[aria-pressed="true"]:hover:not(:disabled) {
+    background: var(--color-accent-200);
+  }
 }
-.ds-btn[aria-pressed="true"][data-tone="bad"]:hover:not(:disabled) {
-  background: var(--color-accent-2-200);
+@media (hover: hover) {
+  .ds-btn[aria-pressed="true"][data-tone="bad"]:hover:not(:disabled) {
+    background: var(--color-accent-2-200);
+  }
 }
 
 /* --- forms --------------------------------------------------------------- */
@@ -429,8 +536,10 @@ body:has(.ds-page) {
   color: color-mix(in srgb, var(--color-text) 65%, transparent);
   opacity: 1;
 }
-.ds-input:hover {
-  border-color: color-mix(in srgb, var(--color-text) 45%, transparent);
+@media (hover: hover) {
+  .ds-input:hover {
+    border-color: color-mix(in srgb, var(--color-text) 45%, transparent);
+  }
 }
 .ds-input:focus-visible {
   border-color: var(--color-accent);
@@ -480,11 +589,13 @@ select.ds-input {
   pointer-events: none;
 }
 .ds-seg-opt:has(input:checked) {
-  background: var(--color-accent);
-  color: var(--color-bg);
+  background: var(--color-primary);
+  color: var(--color-on-primary, #fff);
 }
-.ds-seg-opt:not(:has(input:checked)):hover {
-  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+@media (hover: hover) {
+  .ds-seg-opt:not(:has(input:checked)):hover {
+    background: color-mix(in srgb, var(--color-text) 7%, transparent);
+  }
 }
 .ds-seg-opt:has(input:focus-visible) {
   outline: 2px solid var(--color-accent);
@@ -503,7 +614,7 @@ select.ds-input {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-text) 60%, transparent);
+  color: var(--color-neutral-700);
   padding: var(--space-2);
   border-bottom: 1px solid var(--color-divider);
 }
@@ -685,15 +796,25 @@ select.ds-input {
   font-size: 16px;
   transition: color 180ms ease;
 }
-.ds-nav a:hover,
 .ds-nav a[aria-current="page"] {
   color: var(--color-accent);
   text-decoration: none;
 }
-.ds-nav a.ds-btn-primary,
-.ds-nav a.ds-btn-primary:hover {
-  color: var(--color-bg);
+@media (hover: hover) {
+  .ds-nav a:hover {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+}
+.ds-nav a.ds-btn-primary {
+  color: var(--color-on-primary);
   font-size: 15px;
+}
+@media (hover: hover) {
+  .ds-nav a.ds-btn-primary:hover {
+    color: var(--color-on-primary);
+    font-size: 15px;
+  }
 }
 .ds-nav-current,
 .ds-nav a.ds-nav-current {
@@ -728,8 +849,10 @@ select.ds-input {
     height: 36px;
   }
 }
-.ds-nav a.ds-brand:hover {
-  color: var(--color-text);
+@media (hover: hover) {
+  .ds-nav a.ds-brand:hover {
+    color: var(--color-text);
+  }
 }
 .ds-mark {
   display: grid;
@@ -844,4 +967,41 @@ select.ds-input {
 }
 .ds-progress[data-tone="bad"] > span {
   background: var(--color-accent-2);
+}
+
+/* Touch: 44px targets and 16px text fields (iOS Safari zooms the page when a
+   smaller field takes focus). A mouse keeps the denser sizes. */
+@media (pointer: coarse) {
+  .ds-page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select) {
+    font-size: max(16px, 1em);
+  }
+  .ds-btn-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .ds-btn-sm {
+    min-height: 44px;
+  }
+  .ds-nav a:not(.ds-btn) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Type-to-confirm, inside a confirm dialog. */
+.ds-dialog-typed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.ds-dialog-typed label {
+  font-size: 15px;
+  color: var(--color-neutral-800);
+}
+.ds-dialog-typed code {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-text);
 }

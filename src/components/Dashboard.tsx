@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { guessPath } from "@/lib/guessPath";
 import { parsePath } from "@/lib/path";
 import { BreakableUrl } from "./BreakableUrl";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -165,7 +166,7 @@ export function Dashboard({
 }
 
 /** Starting points for a first endpoint: a route and a sentence that describes it. */
-const EXAMPLES: Required<EndpointDraft>[] = [
+const EXAMPLES: Required<Pick<EndpointDraft, "method" | "path" | "description">>[] = [
   { method: "GET", path: "/orders", description: "Twelve orders, one refunded, with customer names and totals" },
   { method: "GET", path: "/orders/:id", description: "A single order with line items, a total and a status" },
   { method: "GET", path: "/users/me", description: "A signed-in user's profile with plan and last login" },
@@ -174,9 +175,10 @@ const EXAMPLES: Required<EndpointDraft>[] = [
 ];
 
 /**
- * A workspace with nothing in it yet: the way in on the left, with the base
- * URL every endpoint will hang off, and examples to start from on the right.
- * An example opens the drawer filled in, one step from generating it.
+ * A workspace with nothing in it yet, as two steps: describe the first
+ * endpoint (the drawer opens and starts generating), then point the app at
+ * the base URL. An example opens the drawer filled in, one step from
+ * generating it.
  */
 function EmptyWorkspace({
   workspaceKey,
@@ -188,57 +190,104 @@ function EmptyWorkspace({
   onNew: (draft: EndpointDraft) => void;
 }) {
   const base = `${origin}/m/${workspaceKey}`;
+  const [text, setText] = useState("");
+  const path = text.trim() ? guessPath(text) : "/orders";
+
   return (
-    <section className="ws-detail">
-      <div className="ws-empty-split">
-        <div className="ws-empty">
-          <h2>No endpoints yet.</h2>
-          <p>
-            Create one and it&apos;s live straight away at this workspace&apos;s base URL. Describe it in a sentence or
-            write the JSON yourself.
-          </p>
-          <div className="ws-empty-actions">
-            <button type="button" className="ds-btn ds-btn-primary ds-btn-lg" onClick={() => onNew({})}>
-              <PlusIcon size={18} />
-              New endpoint
+    <section className="ws-detail ws-first">
+      <div className="ws-first-main">
+        <span className="ds-kicker ws-first-step">Step 1 of 2</span>
+        <h1 className="ws-first-title">Describe your first endpoint.</h1>
+        <p className="ws-first-lede">
+          One sentence is enough. Mockbird picks a path, writes sample JSON you can edit, and gives you a live URL.
+        </p>
+
+        <form
+          className="ws-first-box"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const description = text.trim();
+            if (!description) return;
+            onNew({ method: "GET", path, description, autoGenerate: true });
+          }}
+        >
+          <label htmlFor="first-endpoint" className="ds-kicker">
+            What should it return?
+          </label>
+          <div className="ws-first-row">
+            <input
+              id="first-endpoint"
+              className="ds-input ds-input-lg"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="e.g. a payment with amount and status…"
+              autoComplete="off"
+            />
+            <button type="submit" className="ds-btn ds-btn-primary ds-btn-lg" disabled={!text.trim()}>
+              Create endpoint
             </button>
           </div>
-          <div className="ws-empty-base">
-            <span className="ds-kicker">Base URL</span>
-            <div className="ws-well">
-              <code>
-                <BreakableUrl value={base} />
-              </code>
-              <CopyButton value={base} variant="ghost" />
-            </div>
-            <span className="ws-note">
-              Point your app at it now. Every endpoint you add answers under it, at its own path.
-            </span>
-          </div>
-        </div>
-
-        <div className="ws-examples">
-          <span className="ds-kicker">Start from an example</span>
-          <ul>
-            {EXAMPLES.map((example) => (
-              <li key={example.method + example.path}>
-                <button type="button" className="ws-example" onClick={() => onNew(example)}>
-                  <span className="ws-example-route">
-                    <span className="ds-method">{example.method}</span>
-                    <code>{example.path}</code>
-                  </span>
-                  <span className="ws-example-text">{example.description}</span>
-                  <ArrowRightIcon size={16} />
-                </button>
-              </li>
-            ))}
-          </ul>
           <span className="ws-note">
-            Each opens the new-endpoint form with the route and description filled in. Change anything before you
-            generate it.
+            {text.trim() ? (
+              <>
+                It&apos;ll answer at <code>GET {path}</code>. You can change that before saving.
+              </>
+            ) : (
+              "Or start from one of these:"
+            )}
           </span>
-        </div>
+          <div className="ws-first-chips">
+            {EXAMPLES.slice(0, 4).map((example) => (
+              <button
+                key={example.method + example.path}
+                type="button"
+                className="ws-first-chip"
+                title={example.description}
+                onClick={() => onNew(example)}
+              >
+                <span className="ds-method" data-method={example.method}>
+                  {example.method}
+                </span>
+                <code>{example.path}</code>
+              </button>
+            ))}
+            <Link href={`/w/${workspaceKey}/settings#set-endpoints`} className="ws-first-chip">
+              Import a JSON file
+            </Link>
+          </div>
+        </form>
+
+        <button type="button" className="ds-btn ds-btn-ghost ds-btn-bare ws-first-write" onClick={() => onNew({ mode: "write" })}>
+          I&apos;d rather write the JSON myself <ArrowRightIcon size={16} />
+        </button>
       </div>
+
+      <aside className="ws-first-side">
+        <span className="ds-kicker ws-first-step">Step 2 of 2</span>
+        <h2 className="ws-first-subtitle">Call it from your app.</h2>
+        <div className="ws-first-code">
+          <div className="ws-first-code-head">
+            <span>Base URL</span>
+            <CopyButton value={base} variant="ghost" />
+          </div>
+          <pre>
+            <code>
+              <span className="ws-first-c"># .env.local</span>
+              {"\n"}NEXT_PUBLIC_API_URL=<span className="ws-first-s">{base}</span>
+              {"\n\n"}
+              <span className="ws-first-c"># then, anywhere</span>
+              {"\n"}
+              <span className="ws-first-k">await</span> fetch(`${"{"}API{"}"}
+              {path}`)
+            </code>
+          </pre>
+        </div>
+        <ul className="ws-first-checks">
+          <li>Every call shows up in the request log.</li>
+          <li>Add a delay or failures any time to build the loading and error states.</li>
+          <li>Swap the URL for the real API when it ships.</li>
+        </ul>
+      </aside>
     </section>
   );
 }
@@ -297,7 +346,7 @@ function Sidebar({
                 data-tone={!e.isActive ? "off" : statusTone(e.statusCode)}
                 aria-hidden="true"
               />
-              <span className="ds-method">{e.method}</span>
+              <span className="ds-method" data-method={e.method}>{e.method}</span>
               <code>{e.path}</code>
               <span className="ws-ep-spec">{e.specificity}</span>
             </button>
@@ -453,6 +502,7 @@ function Detail({
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ticker = useRef<number>();
   const mounted = useRef(true);
+  const gutterRef = useRef<HTMLDivElement>(null);
 
   const id = endpoint.id;
   const url = `${origin}/m/${workspaceKey}${endpoint.path}`;
@@ -562,6 +612,8 @@ function Detail({
     setMessage("Could not delete this endpoint. Try again.");
   };
 
+  const lineCount = body.split("\n").length;
+  const lineNumbers = Array.from({ length: lineCount }, (_, i) => i + 1).join("\n");
   const statusIsError = endpoint.statusCode >= 400;
   const failCount = endpoint.isActive ? Math.round(endpoint.failureRate / 5) : 20;
   const failAt = new Set(
@@ -575,7 +627,7 @@ function Detail({
       <div className="ws-detail-head">
         <div className="ws-title-row">
           <h1 className="ws-title">
-            <span className="ws-title-method">{endpoint.method}</span>
+            <span className="ws-title-method ds-method" data-method={endpoint.method}>{endpoint.method}</span>
             <code>
               <BreakableUrl value={endpoint.path} />
             </code>
@@ -614,11 +666,33 @@ function Detail({
               label="Copy curl"
               icon="terminal"
             />
+            <button
+              type="button"
+              className="ds-btn ds-btn-ink"
+              onClick={sendTest}
+              disabled={sending}
+              title={`${endpoint.method} ${testPath}`}
+            >
+              <PaperPlaneIcon size={17} />
+              {sending ? "Sending…" : "Send test request"}
+            </button>
           </div>
         </div>
+        {(test || sending) && (
+          <TestPanel
+            method={endpoint.method}
+            path={testPath}
+            result={test}
+            sending={sending}
+            elapsed={elapsed}
+            expectMs={endpoint.delayMs}
+            now={now}
+          />
+        )}
       </div>
 
-      <div>
+      <div className="ws-edit-grid">
+      <div className="ws-edit-body">
         <div className="ws-field-head">
           <label className="ds-kicker" htmlFor={`body-${id}`}>
             Response body
@@ -640,19 +714,28 @@ function Detail({
             Format
           </button>
         </div>
-        <textarea
-          id={`body-${id}`}
-          className="ws-editor"
-          rows={15}
-          value={body}
-          spellCheck={false}
-          aria-invalid={Boolean(bodyError)}
-          onChange={(e) => {
-            setBody(e.target.value);
-            onChange({ responseBody: e.target.value });
-            if (!jsonError(e.target.value)) persist({ responseBody: JSON.parse(e.target.value) });
-          }}
-        />
+        <div className="ws-editor-wrap" data-invalid={Boolean(bodyError) || undefined}>
+          <div className="ws-gutter" ref={gutterRef} aria-hidden="true">
+            {lineNumbers}
+          </div>
+          <textarea
+            id={`body-${id}`}
+            className="ws-editor"
+            rows={Math.min(Math.max(lineCount + 1, 10), 20)}
+            wrap="off"
+            value={body}
+            spellCheck={false}
+            aria-invalid={Boolean(bodyError)}
+            onScroll={(e) => {
+              if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop;
+            }}
+            onChange={(e) => {
+              setBody(e.target.value);
+              onChange({ responseBody: e.target.value });
+              if (!jsonError(e.target.value)) persist({ responseBody: JSON.parse(e.target.value) });
+            }}
+          />
+        </div>
         {bodyError ? (
           <p className="ws-field-note" data-tone="bad">
             {bodyError.replace(/\.?$/, ".")} Nothing is saved until this parses.
@@ -665,7 +748,7 @@ function Detail({
         )}
       </div>
 
-      <div className="ws-controls">
+      <div className="ws-controls ws-behaviour">
         <div className="ws-control">
           <div className="ws-control-figure">
             <span className="ds-kicker">Status</span>
@@ -792,6 +875,9 @@ function Detail({
           </div>
         </div>
 
+      </div>
+      </div>
+
         <figure className="ws-spread">
           <div className="ws-spread-head">
             <span className="ds-kicker">The next 20 calls</span>
@@ -836,24 +922,9 @@ function Detail({
             )}
           </figcaption>
         </figure>
-      </div>
 
       <div className="ws-stack-lg">
-        <div className="ws-actions">
-          <button
-            type="button"
-            className="ds-btn ds-btn-secondary"
-            style={{ minHeight: 44, fontSize: 16 }}
-            onClick={sendTest}
-            disabled={sending}
-          >
-            <PaperPlaneIcon size={18} />
-            {sending ? "Sending…" : "Send test request"}
-          </button>
-          <code>
-            {endpoint.method} {testPath}
-          </code>
-          <span style={{ flex: 1 }} />
+        <div className="ws-actions ws-actions-end">
           <button
             type="button"
             className="ds-btn ds-btn-ghost"
@@ -862,20 +933,9 @@ function Detail({
             onClick={() => setConfirmDelete(true)}
           >
             <TrashIcon size={17} />
-            Delete endpoint
+            Delete endpoint…
           </button>
         </div>
-        {(test || sending) && (
-          <TestPanel
-            method={endpoint.method}
-            path={testPath}
-            result={test}
-            sending={sending}
-            elapsed={elapsed}
-            expectMs={endpoint.delayMs}
-            now={now}
-          />
-        )}
       </div>
 
       {confirmDelete && (

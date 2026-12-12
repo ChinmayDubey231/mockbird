@@ -41,7 +41,17 @@ export function SiteHeader({ current }: { current?: "workspaces" }) {
  * every endpoint hangs off. It never wraps; the trail's last crumb gives way
  * first, then the base URL on a narrow screen.
  */
-export function WorkspaceHeader({ name, base, workspaceKey }: { name: string; base: string; workspaceKey: string }) {
+export function WorkspaceHeader({
+  name,
+  base,
+  workspaceKey,
+  demo = false,
+}: {
+  name: string;
+  base: string;
+  workspaceKey: string;
+  demo?: boolean;
+}) {
   return (
     <header className="ds-header">
       <nav className="ds-shell ds-nav ws-nav" aria-label="Main">
@@ -58,6 +68,11 @@ export function WorkspaceHeader({ name, base, workspaceKey }: { name: string; ba
         <span className="ws-crumb-name" title={name}>
           {name}
         </span>
+        {demo && (
+          <span className="ws-life-chip ds-hide-sm" data-life="live">
+            Demo
+          </span>
+        )}
         <span className="ws-spacer" />
         <div className="ws-base ws-hide-md">
           <code title={base}>/m/{workspaceKey}</code>
@@ -72,14 +87,14 @@ export function WorkspaceHeader({ name, base, workspaceKey }: { name: string; ba
 /** The thick-thin rules round a strip of small capitals. */
 export function Rail({ children, end }: { children: React.ReactNode; end?: React.ReactNode }) {
   return (
-    <div className="ds-shell">
+    <section className="ds-shell" aria-label="Page details">
       <div className="ds-rail">
         <div className="ds-rail-row">
           {children}
           {end && <span className="ds-rail-end">{end}</span>}
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 

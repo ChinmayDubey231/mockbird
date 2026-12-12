@@ -6,7 +6,7 @@ import { BreakableUrl } from "./BreakableUrl";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { CopyButton } from "./CopyButton";
 import { ArrowClockwiseIcon, BroomIcon, DownloadIcon, TrashIcon, UploadIcon } from "./icons";
-import { SETTINGS_NOTES, clearLogNote } from "./settingsCopy";
+import { SETTINGS_NOTES, SETTINGS_SECTIONS, clearLogNote, rotateWarning } from "./settingsCopy";
 import { testPathFor } from "./status";
 
 type SaveState = "" | "saving" | "saved" | "error";
@@ -218,7 +218,10 @@ export function Settings({
         </div>
       </div>
 
-      <Group title="Workspace">
+      <div className="ws-set-layout">
+      <SettingsNav />
+      <div className="ws-set-groups">
+      <Group id="set-workspace" title="Workspace">
         <Row
           title="Name"
           htmlFor="workspace-name"
@@ -284,9 +287,10 @@ export function Settings({
             <CopyButton value={workspaceKey} label={`Copy key ${workspaceKey}`} variant="ghost" iconOnly />
             <button type="button" className="ds-btn ds-btn-secondary" onClick={() => setConfirming("rotate")}>
               <ArrowClockwiseIcon size={17} />
-              Rotate key
+              Rotate key…
             </button>
           </div>
+          <p className="ws-set-warn">{rotateWarning(workspaceKey)}</p>
           {keyNotice && <NoticeLine notice={keyNotice} />}
         </Row>
 
@@ -295,10 +299,8 @@ export function Settings({
           note={SETTINGS_NOTES.lifetime}
         >
           <div className="ws-life-line">
-            <span
-              className={`ds-tag ${lifetime === "kept" ? "ds-tag-neutral" : lifetime === "live" ? "ds-tag-accent" : "ds-tag-accent-2"}`}
-            >
-              {lifetime === "kept" ? "Kept" : lifetime === "live" ? "24-hour demo" : "Expired"}
+            <span className="ws-life-chip" data-life={lifetime}>
+              {lifetime === "kept" ? "Kept" : lifetime === "live" ? "Demo" : "Expired"}
             </span>
             <span>
               {lifetime === "kept"
@@ -311,7 +313,7 @@ export function Settings({
         </Row>
       </Group>
 
-      <Group title="Endpoints">
+      <Group id="set-endpoints" title="Endpoints">
         <Row
           title="Export"
           note={SETTINGS_NOTES.export}
@@ -378,7 +380,7 @@ export function Settings({
         </Row>
       </Group>
 
-      <Group title="Danger zone" danger>
+      <Group id="set-danger" title="Danger zone" danger>
         <Row
           title="Clear the request log"
           note={clearLogNote(logCount)}
@@ -391,7 +393,7 @@ export function Settings({
             disabled={logCount === 0}
           >
             <BroomIcon size={17} />
-            {logCount === 0 ? "The log is empty" : "Clear log"}
+            {logCount === 0 ? "The log is empty" : "Clear log…"}
           </button>
           {clearNotice && <NoticeLine notice={clearNotice} />}
         </Row>
@@ -399,18 +401,15 @@ export function Settings({
           title="Delete this workspace"
           note={SETTINGS_NOTES.delete}
         >
-          <button
-            type="button"
-            className="ds-btn ds-btn-secondary"
-            data-tone="danger"
-            onClick={() => setConfirming("delete")}
-          >
+          <button type="button" className="ds-btn ds-btn-danger" onClick={() => setConfirming("delete")}>
             <TrashIcon size={17} />
-            Delete workspace
+            Delete workspace…
           </button>
           {deleteNotice && <NoticeLine notice={deleteNotice} />}
         </Row>
       </Group>
+      </div>
+      </div>
 
       {confirming === "rotate" && (
         <ConfirmDialog
@@ -437,6 +436,7 @@ export function Settings({
           title={`Delete ${saved.current}?`}
           description={`Its ${plural(endpointCount, "endpoint", "endpoints")} and request log go with it, and the key stops working immediately. This can't be undone.`}
           confirmLabel="Delete workspace"
+          confirmText={workspaceKey}
           busy={busy}
           onConfirm={deleteWorkspace}
           onCancel={() => setConfirming(null)}
@@ -458,9 +458,54 @@ function Stat({ value, label, bad = false }: { value: string; label: string; bad
 }
 
 /** A labelled run of settings, set off by whitespace and a small-capitals head. */
-function Group({ title, danger = false, children }: { title: string; danger?: boolean; children: React.ReactNode }) {
+/** The sections down the side, marking the one in view. */
+function SettingsNav() {
+  const [current, setCurrent] = useState<string>(SETTINGS_SECTIONS[0].id);
+  useEffect(() => {
+    const seen = new Map<string, boolean>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) seen.set(e.target.id, e.isIntersecting);
+        const first = SETTINGS_SECTIONS.find((s) => seen.get(s.id));
+        if (first) setCurrent(first.id);
+      },
+      { rootMargin: "-120px 0px -50% 0px" }
+    );
+    for (const s of SETTINGS_SECTIONS) {
+      const el = document.getElementById(s.id);
+      if (el) io.observe(el);
+    }
+    return () => io.disconnect();
+  }, []);
   return (
-    <section className="ws-set-group" data-tone={danger ? "danger" : undefined} aria-label={title}>
+    <nav className="ws-set-nav" aria-label="Settings sections">
+      {SETTINGS_SECTIONS.map((s) => (
+        <a
+          key={s.id}
+          href={`#${s.id}`}
+          aria-current={current === s.id ? "location" : undefined}
+          data-tone={s.id === "set-danger" ? "danger" : undefined}
+        >
+          {s.title}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+function Group({
+  id,
+  title,
+  danger = false,
+  children,
+}: {
+  id: string;
+  title: string;
+  danger?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className="ws-set-group" data-tone={danger ? "danger" : undefined} aria-label={title}>
       <h2 className="ds-kicker ws-set-kicker">{title}</h2>
       {children}
     </section>

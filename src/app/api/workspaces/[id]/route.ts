@@ -12,11 +12,17 @@ type Ctx = { params: { id: string } };
 export async function PATCH(req: NextRequest, { params }: Ctx) {
   try {
     const workspace = await ownedWorkspace(params.id);
-    const body = (await req.json().catch(() => ({}))) as { name?: string; rotateKey?: boolean };
+    const body = (await req.json().catch(() => ({}))) as { name?: string; rotateKey?: boolean; keep?: boolean };
 
-    const data: { name?: string; key?: string } = {};
+    const data: { name?: string; key?: string; expiresAt?: null } = {};
     if (typeof body.name === "string" && body.name.trim()) data.name = body.name.trim().slice(0, 60);
     if (body.rotateKey) data.key = workspaceKey();
+    // Keeping a demo clears its expiry. Once it has expired the sweep may
+    // already have taken its endpoints, so it can't be brought back.
+    if (body.keep && workspace.expiresAt) {
+      if (workspace.expiresAt.getTime() <= Date.now()) return fail(410, "This demo has already expired");
+      data.expiresAt = null;
+    }
 
     const updated = await prisma.workspace.update({ where: { id: workspace.id }, data });
     // The old key must stop resolving immediately, not in 60 seconds.
