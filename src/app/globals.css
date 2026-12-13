@@ -971,6 +971,8 @@
   user-select: none;
 }
 .ws-editor-wrap .ws-editor {
+  /* The rows attribute sets the height here, not the drawer's minimum. */
+  min-height: 0;
   flex: 1;
   min-width: 0;
   max-height: 520px;

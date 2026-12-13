@@ -721,7 +721,9 @@ function Detail({
           <textarea
             id={`body-${id}`}
             className="ws-editor"
-            rows={Math.min(Math.max(lineCount + 1, 10), 20)}
+            // Sized to the JSON plus one spare line, so a short body gets a short
+            // box; past 24 lines it scrolls.
+            rows={Math.min(Math.max(lineCount + 1, 4), 24)}
             wrap="off"
             value={body}
             spellCheck={false}
