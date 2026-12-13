@@ -958,7 +958,12 @@
 }
 .ws-gutter {
   flex: none;
-  min-width: 2.6em;
+  /* Size containment: the numbers never set the height, so the column
+     stretches to the text box and scrolls with it. Its width comes from the
+     digit count, set inline. */
+  contain: size;
+  box-sizing: content-box;
+  min-width: 2ch;
   padding: var(--space-4) var(--space-2) var(--space-4) var(--space-3);
   overflow: hidden;
   white-space: pre;

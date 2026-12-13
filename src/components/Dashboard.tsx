@@ -715,7 +715,12 @@ function Detail({
           </button>
         </div>
         <div className="ws-editor-wrap" data-invalid={Boolean(bodyError) || undefined}>
-          <div className="ws-gutter" ref={gutterRef} aria-hidden="true">
+          <div
+            className="ws-gutter"
+            ref={gutterRef}
+            aria-hidden="true"
+            style={{ width: `${String(lineCount).length}ch` }}
+          >
             {lineNumbers}
           </div>
           <textarea
