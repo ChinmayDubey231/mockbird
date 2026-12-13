@@ -922,23 +922,65 @@
   column-gap: var(--space-3);
   row-gap: 0;
 }
-.ws-behaviour .ws-control-figure > span:last-child {
-  flex-basis: 100%;
-  font-size: 14px;
-  color: var(--color-neutral-700);
+.ws-behaviour .ws-control-figure > .ds-kicker,
+.ws-behaviour .ws-control-figure > label {
+  font-size: 12px;
 }
+/* The figure is plain ink, as in the design; only the failure rate is pink. */
 .ws-behaviour .ws-big {
-  font-size: 34px;
+  font-size: 30px;
+  color: var(--color-text);
+}
+.ws-behaviour .ws-big[data-tone="bad"] {
+  color: var(--color-accent-2-700);
 }
 .ws-behaviour .ws-big small {
-  font-size: 18px;
+  margin-left: 0.15em;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--color-neutral-700);
+}
+.ws-big-reason {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--color-neutral-700);
 }
 .ws-behaviour .ws-control-body {
   flex: none;
 }
+.ws-behaviour .ws-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
 .ws-behaviour .ws-chips > span:first-child {
-  width: 86px;
-  font-size: 13px;
+  width: auto;
+  flex: none;
+  margin-right: 4px;
+  font-size: 14px;
+  color: var(--color-neutral-700);
+}
+.ws-behaviour .ws-chip {
+  min-width: 52px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+.ws-behaviour .ws-chip:not([aria-pressed="true"]) {
+  background: transparent;
+  border-color: var(--color-neutral-300);
+  color: var(--color-neutral-800);
+}
+.ws-behaviour .ws-chip[aria-pressed="true"]:not([data-tone="bad"]) {
+  font-weight: 500;
+}
+.ws-behaviour .ws-range {
+  min-height: 44px;
 }
 
 /* Line numbers beside the body, scrolled with it. */
@@ -964,27 +1006,75 @@
   contain: size;
   box-sizing: content-box;
   min-width: 2ch;
-  padding: var(--space-4) var(--space-2) var(--space-4) var(--space-3);
+  padding: 14px 10px;
   overflow: hidden;
   white-space: pre;
   text-align: right;
   font-family: var(--font-mono);
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.75;
   color: var(--color-neutral-600);
   border-right: 1px solid var(--color-divider);
   user-select: none;
 }
-.ws-editor-wrap .ws-editor {
-  /* The rows attribute sets the height here, not the drawer's minimum. */
-  min-height: 0;
+/* The textarea's text is transparent; a highlighted copy sits behind it,
+   with the same font, padding and scroll position, so the caret and selection
+   are the textarea's own. */
+.ws-editor-area {
+  position: relative;
   flex: 1;
   min-width: 0;
+}
+.ws-editor-hl,
+.ws-editor-wrap .ws-editor {
+  margin: 0;
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.75;
+  letter-spacing: normal;
+  tab-size: 2;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+.ws-editor-hl {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--color-text);
+}
+.ws-editor-wrap .ws-editor {
+  position: relative;
+  /* The rows attribute sets the height here, not the drawer's minimum. */
+  min-height: 0;
+  width: 100%;
   max-height: 520px;
   border: 0;
   border-radius: 0;
-  white-space: pre;
+  resize: none;
   overflow: auto;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--color-text);
+}
+.ws-editor-wrap .ws-editor::selection {
+  background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+.ws-hl-key {
+  color: var(--color-code-key);
+}
+.ws-hl-str {
+  color: var(--color-ok-700);
+}
+.ws-hl-num,
+.ws-hl-lit {
+  color: var(--color-code-num);
+}
+.ws-editor-hl mark {
+  border-radius: 2px;
+  background: var(--color-accent-3-200);
+  color: var(--color-accent-3-900);
 }
 
 .ws-actions-end {

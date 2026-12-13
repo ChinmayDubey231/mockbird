@@ -459,12 +459,58 @@ function failureNote(rate: number): string {
   return `1 in ${Math.round((100 / rate) * 10) / 10} calls fails`;
 }
 
+/** Token-ish runs in a JSON body: strings (keys when a colon follows), numbers, literals. */
+const JSON_TOKENS = /("(?:\\.|[^"\\\n])*"?)(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false|null)\b/g;
+const TEMPLATE_TOKEN = /(\{\{[^}\n]*\}\})/;
+
+/** A string's text with any {{token}} marked, the way the mock resolves them. */
+function markTokens(text: string, className: string | undefined, key: number): React.ReactNode {
+  if (!text.includes("{{")) return className ? <span key={key} className={className}>{text}</span> : text;
+  return (
+    <span key={key} className={className}>
+      {text.split(TEMPLATE_TOKEN).map((part, i) =>
+        TEMPLATE_TOKEN.test(part) ? <mark key={i}>{part}</mark> : part
+      )}
+    </span>
+  );
+}
+
+/**
+ * Colours for the response body, drawn behind the textarea. It never parses,
+ * so it keeps up with half-typed JSON as well as valid JSON.
+ */
+function highlightJson(text: string): React.ReactNode[] {
+  const out: React.ReactNode[] = [];
+  let last = 0;
+  let key = 0;
+  for (const m of text.matchAll(JSON_TOKENS)) {
+    const at = m.index ?? 0;
+    if (at > last) out.push(text.slice(last, at));
+    const [whole, str, colon, num, lit] = m;
+    if (str !== undefined) {
+      // A string made only of tokens reads as plain text around the marks.
+      const tokenOnly = /^"(\{\{[^}\n]*\}\})+"$/.test(str);
+      out.push(markTokens(str, colon ? "ws-hl-key" : tokenOnly ? undefined : "ws-hl-str", key++));
+      if (colon) out.push(colon);
+    } else if (num !== undefined) {
+      out.push(<span key={key++} className="ws-hl-num">{num}</span>);
+    } else if (lit !== undefined) {
+      out.push(<span key={key++} className="ws-hl-lit">{lit}</span>);
+    } else {
+      out.push(whole);
+    }
+    last = at + whole.length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
 function bodyMeta(text: string): string {
   try {
     const value = JSON.parse(text);
-    if (Array.isArray(value)) return plural(value.length, "record", "records");
-    if (value && typeof value === "object") return plural(Object.keys(value).length, "field", "fields");
-    return "a single value";
+    if (Array.isArray(value)) return `${plural(value.length, "record", "records")} · valid JSON`;
+    if (value && typeof value === "object") return `${plural(Object.keys(value).length, "field", "fields")} · valid JSON`;
+    return "a single value · valid JSON";
   } catch {
     return "";
   }
@@ -509,6 +555,8 @@ function Detail({
   const testPath = testPathFor(endpoint.path);
   const bodyError = useMemo(() => jsonError(body), [body]);
   const meta = useMemo(() => bodyMeta(body), [body]);
+  const highlighted = useMemo(() => highlightJson(body), [body]);
+  const highlightRef = useRef<HTMLPreElement>(null);
 
   useEffect(() => {
     mounted.current = true;
@@ -723,6 +771,11 @@ function Detail({
           >
             {lineNumbers}
           </div>
+          <div className="ws-editor-area">
+          <pre className="ws-editor-hl" ref={highlightRef} aria-hidden="true">
+            {highlighted}
+            {"\n"}
+          </pre>
           <textarea
             id={`body-${id}`}
             className="ws-editor"
@@ -732,9 +785,16 @@ function Detail({
             wrap="off"
             value={body}
             spellCheck={false}
+            autoCapitalize="off"
+            autoComplete="off"
             aria-invalid={Boolean(bodyError)}
             onScroll={(e) => {
-              if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop;
+              const { scrollTop, scrollLeft } = e.currentTarget;
+              if (gutterRef.current) gutterRef.current.scrollTop = scrollTop;
+              if (highlightRef.current) {
+                highlightRef.current.scrollTop = scrollTop;
+                highlightRef.current.scrollLeft = scrollLeft;
+              }
             }}
             onChange={(e) => {
               setBody(e.target.value);
@@ -742,6 +802,7 @@ function Detail({
               if (!jsonError(e.target.value)) persist({ responseBody: JSON.parse(e.target.value) });
             }}
           />
+          </div>
         </div>
         {bodyError ? (
           <p className="ws-field-note" data-tone="bad">
@@ -749,7 +810,7 @@ function Detail({
           </p>
         ) : (
           <p className="ws-field-note">
-            Tokens resolve on every call: <code>{"{{id}}"}</code> becomes the matched path param, and{" "}
+            Highlighted tokens resolve on every call: <code>{"{{id}}"}</code> is the matched path param, and{" "}
             <code>{"{{query.page}}"}</code>, <code>{"{{now}}"}</code> and <code>{"{{index}}"}</code> work too.
           </p>
         )}
@@ -759,30 +820,26 @@ function Detail({
         <div className="ws-control">
           <div className="ws-control-figure">
             <span className="ds-kicker">Status</span>
-            <div className="ws-big" data-tone={statusTone(endpoint.statusCode)}>
-              {endpoint.statusCode}
+            <div className="ws-big">
+              {endpoint.statusCode} <span className="ws-big-reason">{REASONS[endpoint.statusCode] ?? ""}</span>
             </div>
-            <span>{REASONS[endpoint.statusCode] ?? ""}</span>
           </div>
-          <div className="ws-control-body" role="group" aria-label="Status code">
-            {STATUS_GROUPS.map(([label, codes]) => (
-              <div key={label} className="ws-chips">
-                <span>{label}</span>
-                {codes.map((code) => (
-                  <button
-                    key={code}
-                    type="button"
-                    className="ds-btn ds-btn-secondary ws-chip"
-                    aria-pressed={endpoint.statusCode === code}
-                    data-tone={code >= 400 ? "bad" : undefined}
-                    title={`${code} ${REASONS[code]}`}
-                    onClick={() => setField("statusCode", code)}
-                  >
-                    {code}
-                  </button>
-                ))}
-              </div>
+          <div className="ws-control-body">
+            <div className="ws-chips" role="group" aria-label="Status code">
+            {STATUS_GROUPS.flatMap(([, codes]) => codes).map((code) => (
+              <button
+                key={code}
+                type="button"
+                className="ds-btn ds-btn-secondary ws-chip"
+                aria-pressed={endpoint.statusCode === code}
+                data-tone={code >= 400 ? "bad" : undefined}
+                title={`${code} ${REASONS[code]}`}
+                onClick={() => setField("statusCode", code)}
+              >
+                {code}
+              </button>
             ))}
+            </div>
           </div>
         </div>
 
@@ -795,7 +852,6 @@ function Detail({
               {delayText}
               <small>s</small>
             </div>
-            <span>{delayNote(endpoint.delayMs)}</span>
           </div>
           <div className="ws-control-body">
             <input
@@ -806,17 +862,10 @@ function Detail({
               max={MAX_DELAY}
               step={100}
               value={endpoint.delayMs}
+              aria-valuetext={`${delayText} seconds: ${delayNote(endpoint.delayMs)}`}
               onChange={(e) => setField("delayMs", Number(e.target.value))}
             />
-            <div className="ws-range-scale" aria-hidden="true">
-              <span>0</span>
-              <span>2 s</span>
-              <span>4 s</span>
-              <span>6 s</span>
-              <span>8 s cap</span>
-            </div>
-            <div className="ws-chips">
-              <span>Presets</span>
+            <div className="ws-chips" role="group" aria-label="Delay presets">
               {DELAY_PRESETS.map((ms) => (
                 <button
                   key={ms}
@@ -842,7 +891,6 @@ function Detail({
               {endpoint.failureRate}
               <small>%</small>
             </div>
-            <span>{failureNote(endpoint.failureRate)}</span>
           </div>
           <div className="ws-control-body">
             <input
@@ -854,15 +902,9 @@ function Detail({
               max={100}
               step={5}
               value={endpoint.failureRate}
+              aria-valuetext={`${endpoint.failureRate}%: ${failureNote(endpoint.failureRate)}`}
               onChange={(e) => setField("failureRate", Number(e.target.value))}
             />
-            <div className="ws-range-scale" aria-hidden="true">
-              <span>0</span>
-              <span>25%</span>
-              <span>50%</span>
-              <span>75%</span>
-              <span>100%</span>
-            </div>
             <div className="ws-chips" role="group" aria-label="Status for a failed call">
               <span>Fails with</span>
               {FAILURE_OPTIONS.map((code) => (

@@ -78,6 +78,9 @@
   --color-accent-3-500: #f5c400;
   --color-accent-3-800: #7a5a00;
   --color-accent-3-900: #4d3800;
+  /* JSON in the response editor: keys, numbers. Strings use ok-700, tokens accent-3. */
+  --color-code-key: #0b4c66;
+  --color-code-num: #9a4508;
 
   --space-1: 5px;
   --space-2: 10px;
@@ -141,6 +144,8 @@
   --color-accent-3-500: #f5c400;
   --color-accent-3-800: #ffd43b;
   --color-accent-3-900: #ffe066;
+  --color-code-key: #99e0ff;
+  --color-code-num: #ffb27a;
 
   --color-accent-100: #0a303e;
   --color-accent-200: #004961;
